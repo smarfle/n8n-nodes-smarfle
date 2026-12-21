@@ -21,22 +21,27 @@ MOCK=$!
 trap 'kill $MOCK 2>/dev/null || true; docker rm -f n8n-test >/dev/null 2>&1 || true' EXIT
 sleep 1
 
-n8n() {
-  docker run --rm --network host -v "$HOME_DIR:/home/node/.n8n" -v "$ROOT/test:/data" \
-    -e N8N_ENCRYPTION_KEY=test-only-key -e N8N_DIAGNOSTICS_ENABLED=false -e N8N_RUNNERS_ENABLED=false "$IMAGE" "$@"
+ENVS=(-e N8N_ENCRYPTION_KEY=test-only-key -e N8N_DIAGNOSTICS_ENABLED=false -e N8N_RUNNERS_ENABLED=false -e WEBHOOK_URL=http://127.0.0.1:5678/)
+start_n8n() {
+  docker rm -f n8n-test >/dev/null 2>&1 || true
+  docker run -d --name n8n-test --network host -v "$HOME_DIR:/home/node/.n8n" -v "$ROOT/test:/data" "${ENVS[@]}" "$IMAGE" start >/dev/null
+  for i in $(seq 1 90); do curl -sf http://127.0.0.1:5678/healthz >/dev/null && return 0; sleep 2; done
+  docker logs n8n-test | tail -50; echo "n8n did not start"; exit 1
 }
+n8n() { docker exec n8n-test n8n "$@"; }
 
+# First start sets n8n up (database, encryption key); then the test data goes in through its CLI.
+start_n8n
 n8n import:credentials --input=/data/credentials.json
 n8n import:workflow --input=/data/workflow-actions.json
-n8n execute --id=smarfleActions1 --rawOutput > "$WORK/actions-output.json" || { cat "$WORK/actions-output.json"; exit 1; }
-cp "$WORK/actions-output.json" "$ROOT/test/actions-output.json"
-
-# Trigger: activate a workflow, start n8n, let it subscribe, then deliver signed and unsigned events.
 n8n import:workflow --input=/data/workflow-trigger.json
 n8n publish:workflow --id=smarfleTrigger1 2>/dev/null || n8n update:workflow --id=smarfleTrigger1 --active=true
-docker run -d --name n8n-test --network host -v "$HOME_DIR:/home/node/.n8n" \
-  -e N8N_ENCRYPTION_KEY=test-only-key -e N8N_DIAGNOSTICS_ENABLED=false -e N8N_RUNNERS_ENABLED=false \
-  -e WEBHOOK_URL=http://127.0.0.1:5678/ "$IMAGE" start >/dev/null
+
+n8n execute --id=smarfleActions1 --rawOutput > "$WORK/actions-output.json" || { cat "$WORK/actions-output.json"; docker logs n8n-test | tail -30; exit 1; }
+cp "$WORK/actions-output.json" "$ROOT/test/actions-output.json"
+
+# Restart so n8n activates the trigger workflow; it subscribes through POST /webhooks on the mock.
+docker restart n8n-test >/dev/null
 for i in $(seq 1 90); do [ -f hook.json ] && break; sleep 2; done
 [ -f hook.json ] || { docker logs n8n-test | tail -50; echo "trigger never subscribed"; exit 1; }
 sleep 3
