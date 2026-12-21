@@ -28,24 +28,26 @@ start_n8n() {
   for i in $(seq 1 90); do curl -sf http://127.0.0.1:5678/healthz >/dev/null && return 0; sleep 2; done
   docker logs n8n-test | tail -50; echo "n8n did not start"; exit 1
 }
-n8n() { docker exec n8n-test n8n "$@"; }
+stop_n8n() { docker stop -t 20 n8n-test >/dev/null; docker rm n8n-test >/dev/null; }
+# One-off CLI runs only while the server is stopped: they share its SQLite database.
+n8n() { docker run --rm --network host -v "$HOME_DIR:/home/node/.n8n" -v "$ROOT/test:/data" "${ENVS[@]}" "$IMAGE" "$@"; }
 
-# First start sets n8n up (database, encryption key); then the test data goes in through its CLI.
+# First start sets n8n up (database, encryption key), then it stops so the CLI can load the test data.
 start_n8n
+stop_n8n
 n8n import:credentials --input=/data/credentials.json
 n8n import:workflow --input=/data/workflow-actions.json
 n8n import:workflow --input=/data/workflow-trigger.json
 n8n publish:workflow --id=smarfleTrigger1 2>/dev/null || n8n update:workflow --id=smarfleTrigger1 --active=true
 
-# The running n8n holds the task broker port, so the one-off execute gets its own.
-docker exec -e N8N_RUNNERS_BROKER_PORT=5681 n8n-test n8n execute --id=smarfleActions1 --rawOutput > "$WORK/actions-output.json" 2> "$WORK/actions-stderr.txt" || {
+n8n execute --id=smarfleActions1 --rawOutput > "$WORK/actions-output.json" 2> "$WORK/actions-stderr.txt" || {
   echo "--- execute stdout"; tail -c 4000 "$WORK/actions-output.json"; echo "--- execute stderr"; tail -c 4000 "$WORK/actions-stderr.txt"; exit 1; }
 echo "execute stdout bytes: $(wc -c < "$WORK/actions-output.json")"
 cp "$WORK/actions-output.json" "$ROOT/test/actions-output.json"
 
-# Restart so n8n activates the trigger workflow; it subscribes through POST /webhooks on the mock.
-docker restart n8n-test >/dev/null
-for i in $(seq 1 90); do [ -f hook.json ] && break; sleep 2; done
+# Start again: n8n activates the trigger workflow, which subscribes through POST /webhooks on the mock.
+start_n8n
+for i in $(seq 1 60); do [ -f hook.json ] && break; sleep 2; done
 [ -f hook.json ] || { docker logs n8n-test | tail -50; echo "trigger never subscribed"; exit 1; }
 sleep 3
 python3 send_events.py
