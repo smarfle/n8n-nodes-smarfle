@@ -7,16 +7,6 @@ import type {
 
 export const BASE_URL = 'https://www.smarfle.com/api/v1';
 
-async function largestPage(
-	this: IExecuteSingleFunctions,
-	requestOptions: IHttpRequestOptions,
-): Promise<IHttpRequestOptions> {
-	if (this.getNodeParameter('returnAll', false)) {
-		requestOptions.qs = { ...(requestOptions.qs ?? {}), limit: 100 };
-	}
-	return requestOptions;
-}
-
 // Smarfle lists are { object: "list", data: [...], has_more, next_cursor }. Return All follows next_cursor.
 export function listControls(resource: string, operation: string): INodeProperties[] {
 	const show = { resource: [resource], operation: [operation] };
@@ -29,11 +19,11 @@ export function listControls(resource: string, operation: string): INodeProperti
 			default: false,
 			description: 'Whether to return all results or only up to a given limit',
 			routing: {
+				// The largest page the API allows, so Return All takes as few requests as possible. When Return All
+				// is off, the Limit field below sets limit instead (it is read after this one).
+				request: { qs: { limit: 100 } },
 				send: {
 					paginate: '={{ $value }}',
-					// The largest page the API allows, so Return All takes as few requests as possible. Set in
-					// preSend because the paginated requests reuse these options.
-					preSend: [largestPage],
 				},
 				operations: {
 					pagination: {
@@ -43,6 +33,7 @@ export function listControls(resource: string, operation: string): INodeProperti
 							request: {
 								qs: {
 									cursor: '={{ $response.body.next_cursor }}',
+									limit: 100,
 								},
 							},
 						},
