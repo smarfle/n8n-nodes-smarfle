@@ -13,8 +13,12 @@ expect(len(c) == 1 and c[0]['body'] == {'first_name': 'Jane', 'email': 'jane@exa
 u = find('PATCH', '/customers/c7')
 expect(len(u) == 1 and u[0]['body'] == {'phone': '5125550100'}, f'update customer sends only changed fields: {u and u[0]["body"]}')
 expect(len(find('GET', '/customers/c7')) == 1, 'get customer by id')
-pages = find('GET', '/customers', lambda r: q(r, 'limit') == '100')
-expect([q(r, 'cursor') for r in pages] == [None, '100'], f'return all follows next_cursor: {[q(r, "cursor") for r in pages]}')
+lists = [r for r in find('GET', '/customers') if q(r, 'q') is None]
+print('  return all requests:', [(q(r, 'limit'), q(r, 'cursor')) for r in lists])
+cursors = [q(r, 'cursor') for r in lists]
+expect(len(lists) >= 2 and cursors[0] is None and all(c for c in cursors[1:]), f'return all follows next_cursor across {len(lists)} pages')
+out = open('actions-output.json').read()
+expect('Test130' in out, 'return all brought back the last of the 130 customers')
 s = find('GET', '/customers', lambda r: q(r, 'limit') == '5')
 expect(len(s) == 1 and q(s[0], 'q') == 'Test1' and q(s[0], 'status') == 'lead', 'customer search filters go in the query')
 j = find('POST', '/jobs')

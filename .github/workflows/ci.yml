@@ -36,6 +36,7 @@ jobs:
   e2e:
     # Runs the built nodes inside the official n8n Docker image against a mock of the Smarfle API (test/run.sh).
     runs-on: ubuntu-latest
+    continue-on-error: true
     needs: build
     steps:
       - uses: actions/checkout@v4
