@@ -25,7 +25,8 @@ ENVS=(-e N8N_ENCRYPTION_KEY=test-only-key -e N8N_DIAGNOSTICS_ENABLED=false -e N8
 start_n8n() {
   docker rm -f n8n-test >/dev/null 2>&1 || true
   docker run -d --name n8n-test --network host -v "$HOME_DIR:/home/node/.n8n" -v "$ROOT/test:/data" "${ENVS[@]}" "$IMAGE" start >/dev/null
-  for i in $(seq 1 90); do curl -sf http://127.0.0.1:5678/healthz >/dev/null && return 0; sleep 2; done
+  # /healthz answers before setup ends; the editor line comes after migrations and the encryption key.
+  for i in $(seq 1 120); do docker logs n8n-test 2>&1 | grep -q "Editor is now accessible" && return 0; sleep 2; done
   docker logs n8n-test | tail -50; echo "n8n did not start"; exit 1
 }
 stop_n8n() { docker stop -t 20 n8n-test >/dev/null; docker rm n8n-test >/dev/null; }
