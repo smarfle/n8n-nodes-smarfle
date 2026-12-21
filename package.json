@@ -1,6 +1,6 @@
 {
 	"name": "n8n-nodes-smarfle",
-	"version": "0.1.0",
+	"version": "0.1.1",
 	"description": "n8n nodes for Smarfle, field service software for home service businesses: customers, job requests, invoices, services and event triggers",
 	"license": "MIT",
 	"homepage": "https://www.smarfle.com/docs/n8n",
