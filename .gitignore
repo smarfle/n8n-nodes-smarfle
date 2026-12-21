@@ -1,0 +1,6 @@
+dist
+node_modules
+test/requests.log
+test/hook.json
+test/deliveries.json
+test/actions-output.json

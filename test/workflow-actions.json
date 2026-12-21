@@ -1,0 +1,376 @@
+[
+ {
+  "id": "smarfleActions1",
+  "name": "Smarfle actions test",
+  "nodes": [
+   {
+    "parameters": {},
+    "name": "Start",
+    "type": "n8n-nodes-base.manualTrigger",
+    "typeVersion": 1,
+    "position": [
+     0,
+     0
+    ]
+   },
+   {
+    "parameters": {
+     "resource": "customer",
+     "operation": "create",
+     "firstName": "Jane",
+     "lastName": "",
+     "additionalFields": {
+      "email": "jane@example.com",
+      "status": "lead",
+      "notes": "  "
+     }
+    },
+    "name": "Create customer",
+    "type": "n8n-nodes-smarfle.smarfle",
+    "typeVersion": 1,
+    "position": [
+     200,
+     0
+    ],
+    "credentials": {
+     "smarfleApi": {
+      "id": "smarfleMock1",
+      "name": "Smarfle mock"
+     }
+    },
+    "executeOnce": true
+   },
+   {
+    "parameters": {
+     "resource": "customer",
+     "operation": "update",
+     "customerId": "c7",
+     "updateFields": {
+      "phone": "5125550100"
+     }
+    },
+    "name": "Update customer",
+    "type": "n8n-nodes-smarfle.smarfle",
+    "typeVersion": 1,
+    "position": [
+     400,
+     0
+    ],
+    "credentials": {
+     "smarfleApi": {
+      "id": "smarfleMock1",
+      "name": "Smarfle mock"
+     }
+    },
+    "executeOnce": true
+   },
+   {
+    "parameters": {
+     "resource": "customer",
+     "operation": "get",
+     "customerId": "c7"
+    },
+    "name": "Get customer",
+    "type": "n8n-nodes-smarfle.smarfle",
+    "typeVersion": 1,
+    "position": [
+     600,
+     0
+    ],
+    "credentials": {
+     "smarfleApi": {
+      "id": "smarfleMock1",
+      "name": "Smarfle mock"
+     }
+    },
+    "executeOnce": true
+   },
+   {
+    "parameters": {
+     "resource": "customer",
+     "operation": "getAll",
+     "returnAll": true,
+     "filters": {}
+    },
+    "name": "All customers",
+    "type": "n8n-nodes-smarfle.smarfle",
+    "typeVersion": 1,
+    "position": [
+     800,
+     0
+    ],
+    "credentials": {
+     "smarfleApi": {
+      "id": "smarfleMock1",
+      "name": "Smarfle mock"
+     }
+    },
+    "executeOnce": true
+   },
+   {
+    "parameters": {
+     "resource": "customer",
+     "operation": "getAll",
+     "returnAll": false,
+     "limit": 5,
+     "filters": {
+      "q": "Test1",
+      "status": "lead"
+     }
+    },
+    "name": "Search customers",
+    "type": "n8n-nodes-smarfle.smarfle",
+    "typeVersion": 1,
+    "position": [
+     1000,
+     0
+    ],
+    "credentials": {
+     "smarfleApi": {
+      "id": "smarfleMock1",
+      "name": "Smarfle mock"
+     }
+    },
+    "executeOnce": true
+   },
+   {
+    "parameters": {
+     "resource": "job",
+     "operation": "create",
+     "customerId": "c7",
+     "title": "Ant treatment",
+     "additionalFields": {
+      "preferred_date": "2026-12-30",
+      "address_city": "Austin"
+     }
+    },
+    "name": "Job request",
+    "type": "n8n-nodes-smarfle.smarfle",
+    "typeVersion": 1,
+    "position": [
+     1200,
+     0
+    ],
+    "credentials": {
+     "smarfleApi": {
+      "id": "smarfleMock1",
+      "name": "Smarfle mock"
+     }
+    },
+    "executeOnce": true
+   },
+   {
+    "parameters": {
+     "resource": "job",
+     "operation": "getAll",
+     "returnAll": false,
+     "limit": 2,
+     "filters": {
+      "status": "scheduled"
+     }
+    },
+    "name": "Jobs",
+    "type": "n8n-nodes-smarfle.smarfle",
+    "typeVersion": 1,
+    "position": [
+     1400,
+     0
+    ],
+    "credentials": {
+     "smarfleApi": {
+      "id": "smarfleMock1",
+      "name": "Smarfle mock"
+     }
+    },
+    "executeOnce": true
+   },
+   {
+    "parameters": {
+     "resource": "invoice",
+     "operation": "get",
+     "invoiceId": "i1"
+    },
+    "name": "Invoice",
+    "type": "n8n-nodes-smarfle.smarfle",
+    "typeVersion": 1,
+    "position": [
+     1600,
+     0
+    ],
+    "credentials": {
+     "smarfleApi": {
+      "id": "smarfleMock1",
+      "name": "Smarfle mock"
+     }
+    },
+    "executeOnce": true
+   },
+   {
+    "parameters": {
+     "resource": "invoice",
+     "operation": "getAll",
+     "returnAll": false,
+     "limit": 10,
+     "filters": {
+      "status": "paid"
+     }
+    },
+    "name": "Invoices",
+    "type": "n8n-nodes-smarfle.smarfle",
+    "typeVersion": 1,
+    "position": [
+     1800,
+     0
+    ],
+    "credentials": {
+     "smarfleApi": {
+      "id": "smarfleMock1",
+      "name": "Smarfle mock"
+     }
+    },
+    "executeOnce": true
+   },
+   {
+    "parameters": {
+     "resource": "service",
+     "operation": "getAll",
+     "returnAll": false,
+     "limit": 10,
+     "filters": {
+      "active": true
+     }
+    },
+    "name": "Services",
+    "type": "n8n-nodes-smarfle.smarfle",
+    "typeVersion": 1,
+    "position": [
+     2000,
+     0
+    ],
+    "credentials": {
+     "smarfleApi": {
+      "id": "smarfleMock1",
+      "name": "Smarfle mock"
+     }
+    },
+    "executeOnce": true
+   }
+  ],
+  "connections": {
+   "Start": {
+    "main": [
+     [
+      {
+       "node": "Create customer",
+       "type": "main",
+       "index": 0
+      }
+     ]
+    ]
+   },
+   "Create customer": {
+    "main": [
+     [
+      {
+       "node": "Update customer",
+       "type": "main",
+       "index": 0
+      }
+     ]
+    ]
+   },
+   "Update customer": {
+    "main": [
+     [
+      {
+       "node": "Get customer",
+       "type": "main",
+       "index": 0
+      }
+     ]
+    ]
+   },
+   "Get customer": {
+    "main": [
+     [
+      {
+       "node": "All customers",
+       "type": "main",
+       "index": 0
+      }
+     ]
+    ]
+   },
+   "All customers": {
+    "main": [
+     [
+      {
+       "node": "Search customers",
+       "type": "main",
+       "index": 0
+      }
+     ]
+    ]
+   },
+   "Search customers": {
+    "main": [
+     [
+      {
+       "node": "Job request",
+       "type": "main",
+       "index": 0
+      }
+     ]
+    ]
+   },
+   "Job request": {
+    "main": [
+     [
+      {
+       "node": "Jobs",
+       "type": "main",
+       "index": 0
+      }
+     ]
+    ]
+   },
+   "Jobs": {
+    "main": [
+     [
+      {
+       "node": "Invoice",
+       "type": "main",
+       "index": 0
+      }
+     ]
+    ]
+   },
+   "Invoice": {
+    "main": [
+     [
+      {
+       "node": "Invoices",
+       "type": "main",
+       "index": 0
+      }
+     ]
+    ]
+   },
+   "Invoices": {
+    "main": [
+     [
+      {
+       "node": "Services",
+       "type": "main",
+       "index": 0
+      }
+     ]
+    ]
+   }
+  },
+  "active": false,
+  "settings": {
+   "executionOrder": "v1"
+  }
+ }
+]

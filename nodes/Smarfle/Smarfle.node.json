@@ -1,0 +1,18 @@
+{
+	"node": "n8n-nodes-smarfle.smarfle",
+	"nodeVersion": "1.0",
+	"codexVersion": "1.0",
+	"categories": ["Sales", "Productivity"],
+	"resources": {
+		"credentialDocumentation": [
+			{
+				"url": "https://github.com/smarfle/n8n-nodes-smarfle#credentials"
+			}
+		],
+		"primaryDocumentation": [
+			{
+				"url": "https://github.com/smarfle/n8n-nodes-smarfle#readme"
+			}
+		]
+	}
+}

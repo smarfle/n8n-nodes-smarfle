@@ -1,0 +1,192 @@
+import type { INodeProperties } from 'n8n-workflow';
+import { addressFields, bodyFrom, listControls, listOutput } from '../shared';
+
+const show = { resource: ['job'] };
+
+export const jobDescription: INodeProperties[] = [
+	{
+		displayName: 'Operation',
+		name: 'operation',
+		type: 'options',
+		noDataExpression: true,
+		displayOptions: { show },
+		options: [
+			{
+				name: 'Create Request',
+				value: 'create',
+				action: 'Create a job request',
+				description:
+					'Send a job request to the office, like an online booking. The office confirms and schedules it.',
+				routing: {
+					request: { method: 'POST', url: '/jobs' },
+					send: {
+						preSend: [bodyFrom({ customerId: 'customer_id', title: 'title' }, 'additionalFields')],
+					},
+				},
+			},
+			{
+				name: 'Get',
+				value: 'get',
+				action: 'Get a job',
+				description: 'Get one job by ID',
+				routing: {
+					request: { method: 'GET', url: '=/jobs/{{ encodeURIComponent($parameter.jobId) }}' },
+				},
+			},
+			{
+				name: 'Get Many',
+				value: 'getAll',
+				action: 'Get many jobs',
+				description: 'List jobs, newest first',
+				routing: {
+					request: { method: 'GET', url: '/jobs' },
+					...listOutput,
+				},
+			},
+		],
+		default: 'create',
+	},
+	{
+		displayName: 'Job ID',
+		name: 'jobId',
+		type: 'string',
+		required: true,
+		default: '',
+		displayOptions: { show: { ...show, operation: ['get'] } },
+	},
+	{
+		displayName: 'Customer ID',
+		name: 'customerId',
+		type: 'string',
+		required: true,
+		default: '',
+		description: 'The Smarfle customer the job is for',
+		displayOptions: { show: { ...show, operation: ['create'] } },
+	},
+	{
+		displayName: 'Title',
+		name: 'title',
+		type: 'string',
+		required: true,
+		default: '',
+		placeholder: 'Ant treatment',
+		description: 'What the customer needs',
+		displayOptions: { show: { ...show, operation: ['create'] } },
+	},
+	{
+		displayName: 'Additional Fields',
+		name: 'additionalFields',
+		type: 'collection',
+		placeholder: 'Add Field',
+		default: {},
+		displayOptions: { show: { ...show, operation: ['create'] } },
+		options: [
+			{
+				displayName: 'Description',
+				name: 'description',
+				type: 'string',
+				typeOptions: { rows: 3 },
+				default: '',
+			},
+			{
+				displayName: 'Preferred Date',
+				name: 'preferred_date',
+				type: 'string',
+				default: '',
+				placeholder: '2026-12-02',
+				description: 'YYYY-MM-DD',
+			},
+			{
+				displayName: 'Preferred Time',
+				name: 'preferred_time',
+				type: 'string',
+				default: '',
+				placeholder: '09:30',
+				description: '24-hour HH:MM',
+			},
+			{
+				displayName: 'Reference',
+				name: 'reference',
+				type: 'string',
+				default: '',
+				description: 'Your own ID for this request, up to 100 characters',
+			},
+			{
+				displayName: 'Service ID',
+				name: 'service_id',
+				type: 'string',
+				default: '',
+				description: 'A Smarfle service ID, from the Service resource',
+			},
+			...addressFields.map((f) => ({
+				...f,
+				description: f.description ?? "Leave the address empty to use the customer's address",
+			})),
+		],
+	},
+	...listControls('job', 'getAll'),
+	{
+		displayName: 'Filters',
+		name: 'filters',
+		type: 'collection',
+		placeholder: 'Add Filter',
+		default: {},
+		displayOptions: { show: { ...show, operation: ['getAll'] } },
+		options: [
+			{
+				displayName: 'Created Since',
+				name: 'created_since',
+				type: 'dateTime',
+				default: '',
+				routing: { send: { type: 'query', property: 'created_since' } },
+			},
+			{
+				displayName: 'Customer ID',
+				name: 'customer_id',
+				type: 'string',
+				default: '',
+				routing: { send: { type: 'query', property: 'customer_id' } },
+			},
+			{
+				displayName: 'Scheduled From',
+				name: 'scheduled_from',
+				type: 'string',
+				default: '',
+				placeholder: '2026-12-01',
+				description: 'YYYY-MM-DD',
+				routing: { send: { type: 'query', property: 'scheduled_from' } },
+			},
+			{
+				displayName: 'Scheduled To',
+				name: 'scheduled_to',
+				type: 'string',
+				default: '',
+				placeholder: '2026-12-31',
+				description: 'YYYY-MM-DD',
+				routing: { send: { type: 'query', property: 'scheduled_to' } },
+			},
+			{
+				displayName: 'Status',
+				name: 'status',
+				type: 'options',
+				options: [
+					{ name: 'Canceled', value: 'canceled' },
+					{ name: 'Completed', value: 'completed' },
+					{ name: 'In Progress', value: 'in_progress' },
+					{ name: 'Invoiced', value: 'invoiced' },
+					{ name: 'Requested', value: 'requested' },
+					{ name: 'Scheduled', value: 'scheduled' },
+				],
+				default: 'scheduled',
+				routing: { send: { type: 'query', property: 'status' } },
+			},
+			{
+				displayName: 'Updated Since',
+				name: 'updated_since',
+				type: 'dateTime',
+				default: '',
+				routing: { send: { type: 'query', property: 'updated_since' } },
+			},
+		],
+	},
+];

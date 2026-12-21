@@ -1,0 +1,67 @@
+[
+ {
+  "id": "smarfleTrigger1",
+  "name": "Smarfle trigger test",
+  "active": true,
+  "settings": {
+   "executionOrder": "v1"
+  },
+  "nodes": [
+   {
+    "parameters": {
+     "events": [
+      "client.created",
+      "invoice.paid"
+     ]
+    },
+    "name": "Smarfle Trigger",
+    "type": "n8n-nodes-smarfle.smarfleTrigger",
+    "typeVersion": 1,
+    "position": [
+     0,
+     0
+    ],
+    "credentials": {
+     "smarfleApi": {
+      "id": "smarfleMock1",
+      "name": "Smarfle mock"
+     }
+    },
+    "webhookId": "3b0c3c2e-7d4a-4f1e-9a51-2f8a3c1d0e11"
+   },
+   {
+    "parameters": {
+     "resource": "customer",
+     "operation": "get",
+     "customerId": "={{ $json.data.id }}"
+    },
+    "name": "Get customer",
+    "type": "n8n-nodes-smarfle.smarfle",
+    "typeVersion": 1,
+    "position": [
+     200,
+     0
+    ],
+    "credentials": {
+     "smarfleApi": {
+      "id": "smarfleMock1",
+      "name": "Smarfle mock"
+     }
+    }
+   }
+  ],
+  "connections": {
+   "Smarfle Trigger": {
+    "main": [
+     [
+      {
+       "node": "Get customer",
+       "type": "main",
+       "index": 0
+      }
+     ]
+    ]
+   }
+  }
+ }
+]
