@@ -21,7 +21,7 @@ MOCK=$!
 trap 'kill $MOCK 2>/dev/null || true; docker rm -f n8n-test >/dev/null 2>&1 || true' EXIT
 sleep 1
 
-ENVS=(-e N8N_ENCRYPTION_KEY=test-only-key -e N8N_DIAGNOSTICS_ENABLED=false -e N8N_RUNNERS_ENABLED=false -e WEBHOOK_URL=http://127.0.0.1:5678/)
+ENVS=(-e N8N_ENCRYPTION_KEY=test-only-key -e N8N_DIAGNOSTICS_ENABLED=false -e N8N_WEBHOOK_URL=http://127.0.0.1:5678/ -e WEBHOOK_URL=http://127.0.0.1:5678/)
 start_n8n() {
   docker rm -f n8n-test >/dev/null 2>&1 || true
   docker run -d --name n8n-test --network host -v "$HOME_DIR:/home/node/.n8n" -v "$ROOT/test:/data" "${ENVS[@]}" "$IMAGE" start >/dev/null
@@ -37,7 +37,10 @@ n8n import:workflow --input=/data/workflow-actions.json
 n8n import:workflow --input=/data/workflow-trigger.json
 n8n publish:workflow --id=smarfleTrigger1 2>/dev/null || n8n update:workflow --id=smarfleTrigger1 --active=true
 
-n8n execute --id=smarfleActions1 --rawOutput > "$WORK/actions-output.json" || { cat "$WORK/actions-output.json"; docker logs n8n-test | tail -30; exit 1; }
+# The running n8n holds the task broker port, so the one-off execute gets its own.
+docker exec -e N8N_RUNNERS_BROKER_PORT=5681 n8n-test n8n execute --id=smarfleActions1 --rawOutput > "$WORK/actions-output.json" 2> "$WORK/actions-stderr.txt" || {
+  echo "--- execute stdout"; tail -c 4000 "$WORK/actions-output.json"; echo "--- execute stderr"; tail -c 4000 "$WORK/actions-stderr.txt"; exit 1; }
+echo "execute stdout bytes: $(wc -c < "$WORK/actions-output.json")"
 cp "$WORK/actions-output.json" "$ROOT/test/actions-output.json"
 
 # Restart so n8n activates the trigger workflow; it subscribes through POST /webhooks on the mock.
