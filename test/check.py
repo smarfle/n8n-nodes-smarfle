@@ -16,7 +16,7 @@ expect(len(find('GET', '/customers/c7')) == 1, 'get customer by id')
 lists = [r for r in find('GET', '/customers') if q(r, 'q') is None]
 print('  return all requests:', [(q(r, 'limit'), q(r, 'cursor')) for r in lists])
 cursors = [q(r, 'cursor') for r in lists]
-expect(len(lists) >= 2 and cursors[0] is None and all(c for c in cursors[1:]), f'return all follows next_cursor across {len(lists)} pages')
+expect(len(lists) == 2 and cursors == [None, '100'] and all(q(r, 'limit') == '100' for r in lists), f'return all reads 100 a page and follows next_cursor ({len(lists)} pages)')
 out = open('actions-output.json').read()
 expect('Test130' in out, 'return all brought back the last of the 130 customers')
 s = find('GET', '/customers', lambda r: q(r, 'limit') == '5')

@@ -58,7 +58,7 @@ Smarfle only sends events to public `https` addresses, so a self-hosted n8n need
 
 ## Compatibility
 
-Built with `@n8n/node-cli` and tested on n8n 2.x. No runtime dependencies.
+Built with `@n8n/node-cli`. Every push runs the nodes inside the official n8n Docker image (n8n 3.6) against a mock of the Smarfle API: each action, Return All paging, and the trigger's subscribe, signature check and delivery (`test/run.sh`). No runtime dependencies.
 
 ## Resources
 
